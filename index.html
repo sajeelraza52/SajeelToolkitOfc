@@ -377,6 +377,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
         <option value="zakat-calc">Zakat Calculator</option>
         <option value="ai-photo">AI Photo Generator</option>
         <option value="ai-chat">Free AI Chat</option>
+        <option value="name-dp">Naam DP Maker</option>
+        <option value="poster-maker">Poster Maker</option>
+        <option value="logo-maker">Logo Maker</option>
+        <option value="cv-maker">CV Maker</option>
+        <option value="invoice-maker">Invoice Maker</option>
+        <option value="pdf-tools">PDF Tools</option>
+        <option value="namaz-times">Namaz Times + Qibla</option>
+        <option value="currency-converter">Currency Converter</option>
         <option value="link">Custom Link (URL)</option>
       </select>
       <div id="linkField" style="display:none"><label>URL *</label><input id="fUrl" placeholder="https://..."></div>
@@ -663,6 +671,14 @@ function openTool(id){
   else if(t.type==='zakat-calc') b.innerHTML = zkHTML();
   else if(t.type==='ai-photo'){ b.innerHTML = aiPhotoHTML(); aiPhotoRenderHist(); }
   else if(t.type==='ai-chat') b.innerHTML = aiChatHTML();
+  else if(t.type==='name-dp'){ b.innerHTML = ndpHTML(); ndpDraw(); }
+  else if(t.type==='poster-maker'){ b.innerHTML = pmHTML(); pmDraw(); }
+  else if(t.type==='logo-maker'){ b.innerHTML = lgHTML(); lgDraw(); }
+  else if(t.type==='cv-maker') b.innerHTML = cvHTML();
+  else if(t.type==='invoice-maker') b.innerHTML = invHTML();
+  else if(t.type==='pdf-tools') b.innerHTML = pdfHTML();
+  else if(t.type==='namaz-times'){ b.innerHTML = nmHTML(); nmLoad(); }
+  else if(t.type==='currency-converter'){ b.innerHTML = curHTML(); curCalc(); }
   else b.innerHTML = '<p style="color:var(--dim)">Is tool ki type pehchani nahi gayi.</p>';
   openModal('toolModal');
 }
@@ -1462,7 +1478,7 @@ function importToolsFromText(txt){
   arr.forEach(item=>{
     if(!item || typeof item !== 'object'){ invalid++; return; }
     const name = String(item.name||'').trim();
-    const type = (item.type==='link' || ['whatsapp-link','thumbnail','qr','stylish-text','roman-urdu','password-generator','word-counter','percentage-calc','wifi-qr','color-converter','age-calc','bmi-calc','discount-calc','unit-converter','case-converter','stopwatch','notes','emi-calc','random-gen','zakat-calc','ai-photo','ai-chat'].indexOf(item.type) !== -1) ? item.type : 'link';
+    const type = (item.type==='link' || ['whatsapp-link','thumbnail','qr','stylish-text','roman-urdu','password-generator','word-counter','percentage-calc','wifi-qr','color-converter','age-calc','bmi-calc','discount-calc','unit-converter','case-converter','stopwatch','notes','emi-calc','random-gen','zakat-calc','ai-photo','ai-chat','name-dp','poster-maker','logo-maker','cv-maker','invoice-maker','pdf-tools','namaz-times','currency-converter'].indexOf(item.type) !== -1) ? item.type : 'link';
     const url = String(item.url||'').trim();
     if(!name){ invalid++; return; }
     if(type==='link' && !/^https?:\/\//.test(url)){ invalid++; return; }
@@ -1954,6 +1970,203 @@ if (FIREBASE_ON && fbAuth) {
   startFirebaseSync();
 }
 window.__SMTK = {importToolsFromText, toolsJSONString, getTools:()=>tools, render, renderAdmin, showAdmin, DEFAULT_TOOLS, pwHTML, wcHTML, pcHTML, wqHTML, ccHTML, acHTML, bmiHTML, dcHTML, ucHTML, tcHTML, swHTML, ntHTML, emiHTML, rgHTML, zkHTML, recordUse, getStats:()=>statsCache, validatePaymentReq, normalizePKPhone, submitPayment, approvePayment, rejectPayment, renderPayments, showBuyModal, getPayments:()=>paymentsCache, PAYMENT_PRICE, PAYMENT_NUMBER, getDeviceId, newSessionToken, claimSession, startSessionListener, stopSessionListener, getSessionBound:()=>sessionBound, setPendingFreshLogin:v=>{pendingFreshLogin=!!v;}, getPendingFreshLogin:()=>pendingFreshLogin, toggleFav, getFavs, getRecents, shareTool, showPendingStatus, clearPendingReq, saveAnnouncement, clearAnnouncement, checkLinks, renderReferral, copyRefLink, dismissAnn, isNewTool, getMyReferrals:()=>myReferrals, markCashbackSent, refPhoneFor, aiPhotoHTML, aiPhotoGen, aiPhotoDownload, aiPhotoSample, aiPhotoUrl, aiPhotoRenderHist, getCurrentAiPhotoUrl:()=>currentAiPhotoUrl, aiChatHTML, aiChatSend, aiChatAsk, aiChatClear, newestTool, isNewestToday, startMyStatus, stopMyStatus, startStatusListener, isOnlineNow, fmtDT, getStatusCache:()=>statusCache, getUsersCache:()=>usersCache, renderLoginPreview, loadLoginPreview, pickPreviewTools, openFreePreview, FREE_PREVIEW_TYPES};
+
+// ===== v16 NEW TOOLS =====
+function dlCanvas(id, name){ const c=document.getElementById(id); const a=document.createElement('a'); a.download=name; a.href=c.toDataURL('image/png'); a.click(); }
+function gradBg(ctx,w,h,c1,c2){ const g=ctx.createLinearGradient(0,0,w,h); g.addColorStop(0,c1); g.addColorStop(1,c2); ctx.fillStyle=g; ctx.fillRect(0,0,w,h); }
+function fitFont(ctx,text,maxW,base,weight){ let s=base; ctx.font=(weight||'800')+' '+s+'px Inter, Arial'; while(ctx.measureText(text).width>maxW && s>20){ s-=4; ctx.font=(weight||'800')+' '+s+'px Inter, Arial'; } return s; }
+
+// 1) Name DP Maker
+function ndpHTML(){ return '<label>Apna Naam Likho</label><input id="ndpName" placeholder="e.g. Sajeel" oninput="ndpDraw()">'
++'<label>Style</label><select id="ndpStyle" onchange="ndpDraw()"><option value="0">🖤 Black Gold</option><option value="1">💜 Purple Neon</option><option value="2">💙 Blue Royal</option><option value="3">❤️ Red Fire</option><option value="4">💚 Green Fresh</option></select>'
++'<canvas id="ndpCanvas" width="1080" height="1080" style="width:100%;border-radius:16px;margin-top:14px"></canvas>'
++'<div class="row"><button class="btn" onclick="dlCanvas(\'ndpCanvas\',\'sajeel-mods-dp.png\')"><i class="fa fa-download"></i> DP Download Karo</button></div>'
+; }
+function ndpDraw(){ const c=document.getElementById('ndpCanvas'); if(!c) return; const x=c.getContext('2d');
+  const name=(document.getElementById('ndpName').value||'Sajeel').trim()||'Sajeel';
+  const st=[['#0a0a0b','#1c1c22','#fbbf24'],['#1a0533','#3b0764','#e879f9'],['#0b1e4b','#123a8f','#60a5fa'],['#2b0606','#7f1d1d','#f87171'],['#052e16','#14532d','#4ade80']][+document.getElementById('ndpStyle').value];
+  gradBg(x,1080,1080,st[0],st[1]);
+  x.strokeStyle=st[2]; x.lineWidth=6; x.beginPath(); x.arc(540,540,470,0,7); x.stroke();
+  x.lineWidth=2; x.beginPath(); x.arc(540,540,430,0,7); x.stroke();
+  x.fillStyle=st[2]; x.textAlign='center';
+  x.font='800 340px Inter, Arial'; x.fillText(name.charAt(0).toUpperCase(),540,560);
+  x.fillStyle='#ffffff'; fitFont(x,name.toUpperCase(),820,110); x.fillText(name.toUpperCase(),540,760);
+  x.fillStyle=st[2]; x.font='600 40px Inter, Arial'; x.fillText('★ SAJEEL MODS ★',540,850);
+}
+
+// 2) Poster Maker
+function pmHTML(){ return '<label>Moqa (Occasion)</label><select id="pmOcc" onchange="pmDraw()"><option>Eid Mubarak</option><option>Jumma Mubarak</option><option>Happy Birthday</option><option>Ramadan Mubarak</option><option>Shab-e-Barat Mubarak</option></select>'
++'<label>Tumhara Naam</label><input id="pmName" placeholder="e.g. Sajeel Raza" oninput="pmDraw()">'
++'<label>Style</label><select id="pmStyle" onchange="pmDraw()"><option value="0">🖤 Black Gold</option><option value="1">💚 Green Islamic</option><option value="2">💜 Purple</option><option value="3">💙 Blue</option></select>'
++'<canvas id="pmCanvas" width="1080" height="1350" style="width:100%;border-radius:16px;margin-top:14px"></canvas>'
++'<div class="row"><button class="btn" onclick="dlCanvas(\'pmCanvas\',\'sajeel-mods-poster.png\')"><i class="fa fa-download"></i> Poster Download Karo</button></div>'
+; }
+function pmDraw(){ const c=document.getElementById('pmCanvas'); if(!c) return; const x=c.getContext('2d');
+  const occ=document.getElementById('pmOcc').value;
+  const name=(document.getElementById('pmName').value||'Sajeel Raza').trim()||'Sajeel Raza';
+  const st=[['#0a0a0b','#23232b','#fbbf24'],['#052e16','#166534','#fbbf24'],['#2a0a4a','#581c87','#e879f9'],['#0b1e4b','#1d4ed8','#93c5fd']][+document.getElementById('pmStyle').value];
+  gradBg(x,1080,1350,st[0],st[1]);
+  x.strokeStyle=st[2]; x.lineWidth=5; x.strokeRect(50,50,980,1250);
+  x.lineWidth=2; x.strokeRect(75,75,930,1200);
+  x.textAlign='center'; x.fillStyle=st[2]; x.font='120px Arial'; x.fillText('☪',540,300);
+  x.fillStyle='#ffffff'; const words=occ.split(' ');
+  if(words.length>1){ fitFont(x,words[0].toUpperCase(),860,150); x.fillText(words[0].toUpperCase(),540,520);
+    x.fillStyle=st[2]; fitFont(x,words.slice(1).join(' ').toUpperCase(),860,150); x.fillText(words.slice(1).join(' ').toUpperCase(),540,680); }
+  else { fitFont(x,occ.toUpperCase(),860,140); x.fillText(occ.toUpperCase(),540,600); }
+  x.fillStyle='rgba(255,255,255,.85)'; x.font='600 46px Inter, Arial'; x.fillText('— ki taraf se —',540,830);
+  x.fillStyle='#ffffff'; fitFont(x,name,860,96); x.fillText(name,540,960);
+  x.fillStyle=st[2]; x.font='600 38px Inter, Arial'; x.fillText('★ SAJEEL MODS ★',540,1180);
+}
+
+// 3) Logo Maker
+function lgHTML(){ return '<label>Shop / Page Ka Naam</label><input id="lgName" placeholder="e.g. Sajeel Mods" oninput="lgDraw()">'
++'<label>Neeche Wali Line (optional)</label><input id="lgTag" placeholder="e.g. Mobile Shop" oninput="lgDraw()">'
++'<label>Style</label><select id="lgStyle" onchange="lgDraw()"><option value="0">🖤 Black Gold</option><option value="1">🤍 White Clean</option><option value="2">💙 Blue</option><option value="3">💜 Purple</option></select>'
++'<canvas id="lgCanvas" width="1080" height="1080" style="width:100%;border-radius:16px;margin-top:14px"></canvas>'
++'<div class="row"><button class="btn" onclick="dlCanvas(\'lgCanvas\',\'sajeel-mods-logo.png\')"><i class="fa fa-download"></i> Logo Download Karo</button></div>'
+; }
+function lgDraw(){ const c=document.getElementById('lgCanvas'); if(!c) return; const x=c.getContext('2d');
+  const name=(document.getElementById('lgName').value||'Sajeel Mods').trim()||'Sajeel Mods';
+  const tag=(document.getElementById('lgTag').value||'').trim();
+  const st=[['#0a0a0b','#fbbf24','#ffffff'],['#ffffff','#111827','#111827'],['#0b2a6b','#60a5fa','#ffffff'],['#2a0a4a','#e879f9','#ffffff']][+document.getElementById('lgStyle').value];
+  x.fillStyle=st[0]; x.fillRect(0,0,1080,1080);
+  x.strokeStyle=st[1]; x.lineWidth=8;
+  x.beginPath(); x.arc(540,420,210,0,7); x.stroke();
+  x.fillStyle=st[1]; x.textAlign='center'; x.font='800 260px Inter, Arial';
+  x.fillText(name.charAt(0).toUpperCase(),540,520);
+  x.fillStyle=st[2]; fitFont(x,name.toUpperCase(),900,104); x.fillText(name.toUpperCase(),540,790);
+  if(tag){ x.fillStyle=st[1]; x.font='600 48px Inter, Arial'; x.fillText(tag.toUpperCase().split('').join(' '),540,880); }
+}
+
+// 4) CV Maker
+function cvHTML(){ return '<label>Poora Naam *</label><input id="cvName" placeholder="e.g. Sajeel Raza">'
++'<label>Kaam / Title</label><input id="cvTitle" placeholder="e.g. Graphic Designer">'
++'<label>Phone</label><input id="cvPhone" placeholder="0306 1601587">'
++'<label>Email</label><input id="cvEmail" placeholder="you@email.com">'
++'<label>Sheher</label><input id="cvCity" placeholder="Sargodha, Pakistan">'
++'<label>Apne Baare Mein (2-3 lines)</label><textarea id="cvAbout" placeholder="Main ek mehnati..."></textarea>'
++'<label>Skills (comma se alag karo)</label><input id="cvSkills" placeholder="Photoshop, CapCut, Website Design">'
++'<label>Taleem (Education)</label><textarea id="cvEdu" placeholder="Matric — Govt High School, 2022"></textarea>'
++'<label>Tajurba (Experience)</label><textarea id="cvExp" placeholder="Thumbnail Designer — 2 saal"></textarea>'
++'<div class="row"><button class="btn" onclick="cvMake()"><i class="fa fa-file-pdf"></i> CV Banao (PDF)</button></div>'
++'<div class="out" id="cvOut"></div>'; }
+function cvMake(){ const g=id=>document.getElementById(id).value.trim();
+  if(!g('cvName')){ alert('Naam zaroor likho!'); return; }
+  const skills=g('cvSkills').split(',').map(s=>s.trim()).filter(Boolean);
+  const sec=(t,b)=>b?'<h3>'+t+'</h3><p>'+esc(b).replace(/\n/g,'<br>')+'</p>':'';
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>CV — '+esc(g('cvName'))+'</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#111}h1{margin:0;font-size:34px}.title{color:#b8860b;font-size:18px;font-weight:bold;margin:4px 0 10px}.contact{color:#444;font-size:14px;border-bottom:3px solid #fbbf24;padding-bottom:14px}h3{color:#111;border-bottom:1px solid #ddd;padding-bottom:4px;margin:22px 0 8px}p{line-height:1.6;margin:0}.chip{display:inline-block;background:#111;color:#fbbf24;padding:5px 12px;border-radius:20px;margin:3px;font-size:13px}@media print{button{display:none}}</style></head><body>'
+  +'<h1>'+esc(g('cvName'))+'</h1><div class="title">'+esc(g('cvTitle'))+'</div>'
+  +'<div class="contact">'+[g('cvPhone'),g('cvEmail'),g('cvCity')].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ')+'</div>'
+  +sec('About Me',g('cvAbout'))
+  +(skills.length?'<h3>Skills</h3><div>'+skills.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>':'')
+  +sec('Education',g('cvEdu'))+sec('Experience',g('cvExp'))
+  +'<p style="margin-top:30px;color:#999;font-size:12px">Made with Sajeel Mods Toolkit</p>'
+  +'<button onclick="window.print()" style="margin-top:16px;padding:12px 22px;background:#111;color:#fbbf24;border:0;border-radius:10px;font-size:16px">🖨️ Print / PDF Save Karo</button>'
+  +'</body></html>';
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  window.open(url,'_blank');
+  const o=document.getElementById('cvOut'); o.classList.add('show'); o.innerHTML='✅ CV tayyar hai — naye tab mein khul gaya. Wahan <b>Print / PDF Save</b> dabao.';
+}
+
+// 5) Invoice Maker
+function invHTML(){ return '<label>Shop Ka Naam *</label><input id="invShop" placeholder="e.g. Sajeel Mobile Shop">'
++'<label>Customer Ka Naam</label><input id="invCust" placeholder="e.g. Ali">'
++'<label>Items — har line mein: Cheez, Qeemat</label><textarea id="invItems" placeholder="Mobile Cover, 500&#10;Charger, 800&#10;Glass Protector, 300"></textarea>'
++'<div class="row"><button class="btn" onclick="invMake()"><i class="fa fa-file-invoice"></i> Bill Banao (PDF)</button></div>'
++'<div class="out" id="invOut"></div>'; }
+function invMake(){ const g=id=>document.getElementById(id).value.trim();
+  if(!g('invShop')){ alert('Shop ka naam likho!'); return; }
+  const rows=g('invItems').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const p=l.split(','); const price=parseFloat((p.pop()||'').replace(/[^0-9.]/g,''))||0; return {name:p.join(',').trim()||'Item',price}; });
+  if(!rows.length){ alert('Kam az kam ek item likho!'); return; }
+  const total=rows.reduce((s,r)=>s+r.price,0);
+  const date=new Date().toLocaleDateString('en-GB');
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bill — '+esc(g('invShop'))+'</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:40px auto;padding:0 24px;color:#111}h1{margin:0}.sub{color:#555;margin:6px 0 18px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left}td.r,th.r{text-align:right}.total{font-size:20px;font-weight:bold;text-align:right;margin-top:14px}@media print{button{display:none}}</style></head><body>'
+  +'<h1>'+esc(g('invShop'))+'</h1><div class="sub">Bill — '+date+(g('invCust')?' &nbsp;|&nbsp; Customer: '+esc(g('invCust')):'')+'</div>'
+  +'<table><tr><th>Cheez</th><th class="r">Qeemat (Rs)</th></tr>'
+  +rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td class="r">'+r.price.toLocaleString()+'</td></tr>').join('')
+  +'</table><div class="total">Total: Rs '+total.toLocaleString()+'</div>'
+  +'<p style="margin-top:26px;color:#999;font-size:12px">Shukriya! — Made with Sajeel Mods Toolkit</p>'
+  +'<button onclick="window.print()" style="margin-top:16px;padding:12px 22px;background:#111;color:#fbbf24;border:0;border-radius:10px;font-size:16px">🖨️ Print / PDF Save Karo</button>'
+  +'</body></html>';
+  window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');
+  const o=document.getElementById('invOut'); o.classList.add('show'); o.innerHTML='✅ Bill tayyar — Total <b>Rs '+total.toLocaleString()+'</b>. Naye tab mein Print / PDF Save dabao.';
+}
+
+// 6) PDF Tools (images to PDF + merge PDFs) via pdf-lib CDN
+function pdfHTML(){ return '<label>📷 Photos ko PDF Banao</label><input id="pdfImgs" type="file" accept="image/*" multiple>'
++'<div class="row"><button class="btn" onclick="pdfFromImgs()"><i class="fa fa-file-pdf"></i> Photos → PDF</button></div>'
++'<label style="margin-top:18px">📄 PDF Files Joro (Merge)</label><input id="pdfFiles" type="file" accept="application/pdf" multiple>'
++'<div class="row"><button class="btn" onclick="pdfMerge()"><i class="fa fa-object-group"></i> PDFs Merge Karo</button></div>'
++'<div class="out" id="pdfOut"></div>'; }
+function loadPdfLib(){ return new Promise((res,rej)=>{ if(window.PDFLib) return res(window.PDFLib);
+  const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+  s.onload=()=>res(window.PDFLib); s.onerror=()=>rej(new Error('load')); document.head.appendChild(s); }); }
+function pdfSave(bytes,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})); a.download=name; a.click(); }
+async function pdfFromImgs(){ const out=document.getElementById('pdfOut'); out.classList.add('show');
+  const files=[...document.getElementById('pdfImgs').files];
+  if(!files.length){ out.innerHTML='⚠️ Pehle photos select karo.'; return; }
+  out.innerHTML='⏳ PDF ban raha hai...';
+  try{ const {PDFDocument}=await loadPdfLib(); const doc=await PDFDocument.create();
+    for(const f of files){ const buf=await f.arrayBuffer();
+      const img=f.type.includes('png')?await doc.embedPng(buf):await doc.embedJpg(buf);
+      const page=doc.addPage([img.width,img.height]); page.drawImage(img,{x:0,y:0,width:img.width,height:img.height}); }
+    pdfSave(await doc.save(),'sajeel-mods-photos.pdf');
+    out.innerHTML='✅ PDF download ho gaya — '+files.length+' photos.';
+  }catch(e){ out.innerHTML='❌ PDF nahi bana. Sirf JPG/PNG photos try karo, internet bhi check karo.'; } }
+async function pdfMerge(){ const out=document.getElementById('pdfOut'); out.classList.add('show');
+  const files=[...document.getElementById('pdfFiles').files];
+  if(files.length<2){ out.innerHTML='⚠️ Kam az kam 2 PDF files select karo.'; return; }
+  out.innerHTML='⏳ PDFs jur rahe hain...';
+  try{ const {PDFDocument}=await loadPdfLib(); const doc=await PDFDocument.create();
+    for(const f of files){ const src=await PDFDocument.load(await f.arrayBuffer());
+      const pages=await doc.copyPages(src,src.getPageIndices()); pages.forEach(p=>doc.addPage(p)); }
+    pdfSave(await doc.save(),'sajeel-mods-merged.pdf');
+    out.innerHTML='✅ Merge ho gaya — '+files.length+' PDFs ek file mein download ho gayi.';
+  }catch(e){ out.innerHTML='❌ Merge nahi hua. Password wali PDF nahi jurti, internet bhi check karo.'; } }
+
+// 7) Namaz Times + Qibla
+function nmHTML(){ return '<label>Sheher Ka Naam</label><input id="nmCity" value="Sargodha" placeholder="e.g. Lahore">'
++'<div class="row"><button class="btn" onclick="nmLoad()"><i class="fa fa-mosque"></i> Namaz Times Dekho</button>'
++'<button class="btn ghost" onclick="nmQibla()"><i class="fa fa-compass"></i> Qibla Direction</button></div>'
++'<div class="out" id="nmOut"></div>'; }
+async function nmLoad(){ const out=document.getElementById('nmOut'); out.classList.add('show');
+  const city=document.getElementById('nmCity').value.trim()||'Sargodha';
+  out.innerHTML='⏳ Times la raha hoon...';
+  try{ const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=PK&method=1');
+    const j=await r.json(); const t=j.data.timings;
+    const row=(n,v)=>'<div style="display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--glass-b)"><span>'+n+'</span><b>'+v+'</b></div>';
+    out.innerHTML='<b>🕌 '+esc(city)+' — '+esc(j.data.date.readable)+' ('+esc(j.data.date.hijri.day)+' '+esc(j.data.date.hijri.month.en)+' '+esc(j.data.date.hijri.year)+' AH)</b>'
+    +row('🌅 Fajr',t.Fajr)+row('☀️ Sunrise',t.Sunrise)+row('🌤️ Dhuhr',t.Dhuhr)+row('🌇 Asr',t.Asr)+row('🌆 Maghrib',t.Maghrib)+row("🌙 Isha",t.Isha);
+  }catch(e){ out.innerHTML='❌ Times nahi mile. Sheher ka naam sahi likho aur internet check karo.'; } }
+function nmQibla(){ const out=document.getElementById('nmOut'); out.classList.add('show');
+  if(!navigator.geolocation){ out.innerHTML='❌ Is phone mein location nahi hai.'; return; }
+  out.innerHTML='⏳ Location le raha hoon... Allow dabao.';
+  navigator.geolocation.getCurrentPosition(p=>{
+    const la=p.coords.latitude*Math.PI/180, lo=p.coords.longitude*Math.PI/180;
+    const ka=21.4225*Math.PI/180, ko=39.8262*Math.PI/180;
+    const y=Math.sin(ko-lo), x=Math.cos(la)*Math.tan(ka)-Math.sin(la)*Math.cos(ko-lo);
+    let brg=Math.atan2(y,x)*180/Math.PI; if(brg<0) brg+=360;
+    const dirs=['North (Shumal)','North-East','East (Mashriq)','South-East','South (Junub)','South-West','West (Maghrib)','North-West'];
+    out.innerHTML='🧭 <b>Qibla direction: '+Math.round(brg)+'°</b> — '+dirs[Math.round(brg/45)%8]+' ki taraf munh karo.';
+  },()=>{ out.innerHTML='❌ Location allow nahi hui. Browser mein location permission do.'; }); }
+
+// 8) Currency Converter
+function curHTML(){ return '<label>Raqam (Amount)</label><input id="curAmt" type="number" value="100" oninput="curCalc()">'
++'<label>Currency</label><select id="curFrom" onchange="curCalc()"><option value="USD">🇺🇸 Dollar (USD)</option><option value="SAR">🇸🇦 Riyal (SAR)</option><option value="AED">🇦🇪 Dirham (AED)</option><option value="GBP">🇬🇧 Pound (GBP)</option><option value="EUR">🇪🇺 Euro (EUR)</option><option value="PKR">🇵🇰 Rupee (PKR)</option></select>'
++'<div class="out" id="curOut"></div>'; }
+let curRates=null;
+async function curCalc(){ const out=document.getElementById('curOut'); if(!out) return; out.classList.add('show');
+  const amt=parseFloat(document.getElementById('curAmt').value)||0;
+  const from=document.getElementById('curFrom').value;
+  if(!curRates){ out.innerHTML='⏳ Live rate la raha hoon...';
+    try{ const r=await fetch('https://open.er-api.com/v6/latest/USD'); const j=await r.json(); curRates=j.rates; }
+    catch(e){ out.innerHTML='❌ Rate nahi mila, internet check karo.'; return; } }
+  const inUSD=amt/curRates[from];
+  const line=(code,flag)=>'<div style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--glass-b)"><span>'+flag+' '+code+'</span><b>'+(inUSD*curRates[code]).toLocaleString(undefined,{maximumFractionDigits:2})+'</b></div>';
+  out.innerHTML='<b>'+amt.toLocaleString()+' '+from+' =</b>'+line('PKR','🇵🇰')+line('USD','🇺🇸')+line('SAR','🇸🇦')+line('AED','🇦🇪')+line('GBP','🇬🇧')
+  +'<div style="margin-top:8px;font-size:12px;color:var(--dim)">1 USD = Rs '+curRates.PKR.toFixed(2)+' (live rate)</div>';
+}
+
 </script>
 </body>
 </html>
