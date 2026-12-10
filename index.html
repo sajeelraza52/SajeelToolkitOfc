@@ -8,6 +8,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<meta name="theme-color" content="#050505">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Sajeel Mods Toolkit","short_name":"Toolkit","start_url":".","display":"standalone","background_color":"#050505","theme_color":"#050505","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23050505%22/%3E%3Ctext x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22800%22 text-anchor=%22middle%22 fill=%22%23fbbf24%22 font-family=%22Arial%22%3ES%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
@@ -180,6 +182,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
 .new-pill{font-size:10px;padding:3px 8px;vertical-align:middle}
 .ann-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,rgba(255,51,102,0.18),rgba(255,179,71,0.15));border:1px solid rgba(255,179,71,0.4);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:14px}
 .ann-bar button{background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px}
+.ann-bar img{width:64px;height:64px;object-fit:cover;flex-shrink:0;border:2px solid rgba(251,191,36,.6)}
+.ann-bar img.shape-rounded{border-radius:16px}
+.ann-bar img.shape-circle{border-radius:50%}
+.ann-bar img.shape-square{border-radius:4px}
+.ann-bar .ann-body{flex:1}
 .ref-box{background:var(--card);border:1px solid var(--glass-b);border-radius:16px;padding:16px;margin-bottom:16px;font-size:14px;line-height:1.6}
 .ref-box b{display:block;margin-bottom:4px}
 .ref-row{display:flex;gap:8px;margin-top:10px}
@@ -211,9 +218,43 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
 .lm-track span{padding-right:10px;color:#8a8578;font-size:12px;letter-spacing:2px}
 @keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion: reduce){.login-intro{display:none!important}.cinematic-login .value-banner,.cinematic-login .center-box,.cinematic-login .login-preview{animation:none}.cinematic-login .btn-gold::after{animation:none}.lm-track{animation:none}.login-embers{display:none}}
+
+/* ===== v17 interface ===== */
+#splash{position:fixed;inset:0;background:#050505;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .sp-s{font-size:96px;font-weight:800;color:#fbbf24;text-shadow:0 0 44px rgba(251,191,36,.55);animation:spPop .7s cubic-bezier(.2,.9,.3,1.4) both}
+#splash .sp-t{letter-spacing:6px;color:#8b8b9a;font-size:13px;margin-top:6px;animation:liFadeIn .6s .3s both}
+@keyframes spPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:900;background:rgba(15,15,19,.92);backdrop-filter:blur(14px);border:1px solid rgba(251,191,36,.25);border-radius:22px;display:none;justify-content:space-around;padding:10px 4px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.bottom-nav button{background:none;border:0;color:#8b8b9a;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px 10px}
+.bottom-nav button i{font-size:20px}
+.bottom-nav button.on{color:#fbbf24}
+@media(max-width:760px){.bottom-nav.show{display:flex}body{padding-bottom:86px}}
+.hero-carousel{position:relative;overflow:hidden;border:1px solid rgba(251,191,36,.3);border-radius:20px;background:linear-gradient(120deg,#141005,#0f0f13 55%,#1c0a12);padding:22px;margin-bottom:18px;text-align:center;min-height:104px}
+.hero-carousel .hc-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .6s;padding:14px}
+.hero-carousel .hc-slide.on{opacity:1;position:relative}
+.hero-carousel b{font-size:21px;color:#fbbf24}
+.hero-carousel span{color:var(--dim);font-size:13px;margin-top:5px}
+.hc-dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.hc-dots i{width:7px;height:7px;border-radius:50%;background:#333;display:block}
+.hc-dots i.on{background:#fbbf24}
+.search-box input{padding:19px 20px 19px 52px;font-size:16px;border-radius:18px}
+.search-box i{left:20px;font-size:20px;color:#fbbf24}
+.card:active{transform:scale(.97)}
+.skel{border-radius:20px;background:linear-gradient(100deg,#101016 40%,#1b1b24 50%,#101016 60%);background-size:200% 100%;animation:skelShine 1.2s infinite;min-height:190px;border:1px solid var(--glass-b)}
+@keyframes skelShine{from{background-position:180% 0}to{background-position:-20% 0}}
+#installBar{display:none;align-items:center;gap:12px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+#installBar b{color:#fbbf24}
 </style>
 </head>
 <body>
+<div id="splash"><div class="sp-s">S</div><div class="sp-t">SAJEEL MODS TOOLKIT</div></div>
+<nav class="bottom-nav" id="bottomNav">
+  <button id="bnHome" class="on" onclick="bnGo('home')"><i class="fa fa-home"></i>Home</button>
+  <button id="bnSearch" onclick="bnGo('search')"><i class="fa fa-search"></i>Search</button>
+  <button id="bnFav" onclick="bnGo('fav')"><i class="fa fa-star"></i>Favorites</button>
+  <button id="bnHelp" onclick="bnGo('help')"><i class="fa fa-question-circle"></i>Madad</button>
+</nav>
 <div class="sm-grain" aria-hidden="true"></div>
 
 <!-- ============ LOGIN VIEW ============ -->
@@ -269,6 +310,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
     <span class="hero-badge" id="heroCount">30+ Tools</span>
   </div>
 
+  <div class="hero-carousel" id="heroCarousel">
+    <div class="hc-slide on"><b>🔥 Roz Naye Tools Add Hote Hain!</b><span>Aaj jo liya, kal us se zyada milega — bina extra paisay</span></div>
+    <div class="hc-slide"><b>👑 Rs 199 — Lifetime Login</b><span>Ek dafa payment, hamesha ke liye 100+ tools + courses</span></div>
+    <div class="hc-slide"><b>🎁 Dost Ko Refer Karo, Rs 50 Cashback</b><span>Har dost jo tumhare link se khareede, JazzCash cashback tumhara</span></div>
+    <div class="hc-dots" id="hcDots"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div id="installBar"><div style="flex:1"><b>📲 Toolkit App Lagao</b><div style="font-size:13px;color:var(--dim)">Home screen par icon aa jayega, roz ek tap mein khulega.</div></div><button class="btn small" onclick="installApp()">Install</button><button class="btn ghost small" onclick="document.getElementById('installBar').style.display='none'">✕</button></div>
+
   <div class="services-strip">
     <div class="svc-ic">👑</div>
     <div class="svc-txt"><b>Need a Thumbnail or Website?</b><span>YouTube Thumbnails Rs 300–500 • Portfolio / Shop Website Rs 1,000 — 1 din mein tayyar</span></div>
@@ -291,11 +340,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
     <button class="btn ghost small" onclick="openModal('faqModal')"><i class="fa fa-question-circle"></i> Madad / FAQ</button>
   </div>
 
-  <div class="ann-bar" id="annBar" style="display:none"><span id="annText"></span><button onclick="dismissAnn()" aria-label="Band karo">✕</button></div>
+  <div class="ann-bar" id="annBar" style="display:none"><img id="annImg" class="shape-rounded" style="display:none" alt=""><span class="ann-body" id="annText"></span><button onclick="dismissAnn()" aria-label="Band karo">✕</button></div>
 
   <div class="chips" id="chips"></div>
   <div class="sec-head"><b>✨ All Tools</b><span id="toolCountMain"></span></div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   <div class="empty" id="empty" style="display:none;text-align:center;color:var(--dim);padding:40px 0">No tools found matching your search.</div>
   
   <footer class="foot">
@@ -329,7 +378,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
     </div>
     <div class="note" style="margin-top:14px">
       <b>📢 Announcement (sab users ko dikhega)</b>
-      <div style="display:flex;gap:8px;margin-top:8px"><input id="annInput" placeholder="e.g. Naya tool add ho gaya: YouTube Thumbnail Downloader!" style="flex:1"><button class="btn small" onclick="saveAnnouncement()">Save</button><button class="btn small ghost" onclick="clearAnnouncement()">Clear</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="annInput" placeholder="e.g. Naya tool add ho gaya: YouTube Thumbnail Downloader!" style="flex:1"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+        <label class="btn small ghost" style="cursor:pointer">🖼️ Pic Lagao<input id="annPic" type="file" accept="image/*" style="display:none" onchange="annPicChosen(this)"></label>
+        <select id="annShape" style="width:auto" onchange="annPreview()"><option value="rounded">⬜ Rounded</option><option value="circle">⭕ Circle</option><option value="square">◼️ Square</option></select>
+        <img id="annPicPreview" style="width:52px;height:52px;object-fit:cover;display:none;border:2px solid rgba(251,191,36,.6)" alt="">
+        <button class="btn small ghost" id="annPicRemove" style="display:none" onclick="annPicClear()">Pic Hatao</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" onclick="saveAnnouncement()">📢 Announcement Live Karo</button><button class="btn small ghost" onclick="clearAnnouncement()">Clear</button></div>
     </div>
     <div class="note" style="margin-top:14px">
       <b>🔗 Link Check</b> — saare link tools check karo, dead links dhoondo.
@@ -545,6 +601,8 @@ function startAnnouncementListener(){
       try { dismissed = localStorage.getItem('smtk_ann_dismissed'); } catch(e){}
       if(currentAnnAt && String(currentAnnAt) === dismissed){ bar.style.display='none'; return; }
       document.getElementById('annText').textContent = v.text;
+      const ai = document.getElementById('annImg');
+      if(ai){ if(v.img){ ai.src = v.img; ai.className = 'shape-' + (v.shape || 'rounded'); ai.style.display='block'; } else { ai.style.display='none'; ai.removeAttribute('src'); } }
       bar.style.display='flex';
     } else { bar.style.display='none'; }
   }, ()=>{});
@@ -553,17 +611,44 @@ function dismissAnn(){
   try { if(currentAnnAt) localStorage.setItem('smtk_ann_dismissed', String(currentAnnAt)); } catch(e){}
   const bar = document.getElementById('annBar'); if(bar) bar.style.display='none';
 }
+let annPicData = '';
+function annPicChosen(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const img = new Image();
+  img.onload = ()=>{
+    const max = 640; const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    annPicData = c.toDataURL('image/jpeg', 0.82);
+    URL.revokeObjectURL(img.src);
+    annPreview();
+  };
+  img.onerror = ()=>alert('❌ Pic load nahi hui, doosri try karo.');
+  img.src = URL.createObjectURL(f);
+}
+function annPreview(){
+  const pv = document.getElementById('annPicPreview');
+  const shape = document.getElementById('annShape').value;
+  if(annPicData){ pv.src = annPicData; pv.style.display='block';
+    pv.style.borderRadius = shape==='circle' ? '50%' : shape==='square' ? '4px' : '14px';
+    document.getElementById('annPicRemove').style.display='inline-block';
+  } else { pv.style.display='none'; document.getElementById('annPicRemove').style.display='none'; }
+}
+function annPicClear(){ annPicData=''; document.getElementById('annPic').value=''; annPreview(); }
 function saveAnnouncement(){
   const t = (document.getElementById('annInput').value||'').trim();
   if(!t){ alert('Pehle announcement likho.'); return; }
   if(!fbDb){ alert('Firebase not connected.'); return; }
-  fbDb.ref('meta/announcement').set({text:t, at:Date.now()}).then(()=>alert('✅ Announcement live!')).catch(e=>alert('❌ ' + e.message));
+  const data = {text:t, at:Date.now()};
+  if(annPicData){ data.img = annPicData; data.shape = document.getElementById('annShape').value; }
+  fbDb.ref('meta/announcement').set(data).then(()=>alert('✅ Announcement live!')).catch(e=>alert('❌ ' + e.message));
 }
 function clearAnnouncement(){
   if(!fbDb){ alert('Firebase not connected.'); return; }
   if(!confirm('Announcement hatana hai?')) return;
   fbDb.ref('meta/announcement').remove();
-  document.getElementById('annInput').value='';
+  document.getElementById('annInput').value=''; annPicClear();
 }
 function startFirebaseSync(){
   if (!FIREBASE_ON || !fbDb || toolsBound) return;
@@ -603,7 +688,8 @@ function renderChips(){
   const c = cats(); let h = '<span class="chip'+(activeCat==='All'?' active':'')+'" onclick="setCat(\'All\')">All</span>';
   h += '<span class="chip'+(activeCat==='FAV'?' active':'')+'" onclick="setCat(\'FAV\')">⭐ Favorites</span>';
   h += '<span class="chip'+(activeCat==='RECENT'?' active':'')+'" onclick="setCat(\'RECENT\')">🕐 Recent</span>';
-  c.forEach(x=>{ h += '<span class="chip'+(activeCat===x?' active':'')+'" onclick="setCat(\''+esc(x)+'\')">'+esc(x)+'</span>'; });
+  const CAT_ICON={'AI Tools':'🤖','WhatsApp':'💬','YouTube':'▶️','Utility':'🧰','Text':'✍️','Courses':'📚','Design':'🎨','Students':'🎓','Business':'💼','Islamic':'🕌','Calculators':'🧮','Apps':'📱'};
+  c.forEach(x=>{ h += '<span class="chip'+(activeCat===x?' active':'')+'" onclick="setCat(\''+esc(x)+'\')">'+(CAT_ICON[x]||'🛠️')+' '+esc(x)+'</span>'; });
   document.getElementById('chips').innerHTML = h;
 }
 function setCat(c){ activeCat = c; render(); }
@@ -2166,6 +2252,28 @@ async function curCalc(){ const out=document.getElementById('curOut'); if(!out) 
   out.innerHTML='<b>'+amt.toLocaleString()+' '+from+' =</b>'+line('PKR','🇵🇰')+line('USD','🇺🇸')+line('SAR','🇸🇦')+line('AED','🇦🇪')+line('GBP','🇬🇧')
   +'<div style="margin-top:8px;font-size:12px;color:var(--dim)">1 USD = Rs '+curRates.PKR.toFixed(2)+' (live rate)</div>';
 }
+
+
+// ===== v17 interface JS =====
+setTimeout(()=>{ const s=document.getElementById('splash'); if(s){ s.classList.add('hide'); setTimeout(()=>s.remove(),600); } }, 1100);
+let hcIdx=0;
+setInterval(()=>{ const slides=document.querySelectorAll('.hc-slide'); if(!slides.length) return;
+  slides[hcIdx].classList.remove('on'); const d=document.querySelectorAll('#hcDots i'); if(d[hcIdx]) d[hcIdx].classList.remove('on');
+  hcIdx=(hcIdx+1)%slides.length; slides[hcIdx].classList.add('on'); if(d[hcIdx]) d[hcIdx].classList.add('on'); }, 3400);
+function bnGo(where){
+  ['bnHome','bnSearch','bnFav','bnHelp'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  if(where==='home'){ document.getElementById('bnHome').classList.add('on'); setCat('All'); window.scrollTo({top:0,behavior:'smooth'}); }
+  else if(where==='search'){ document.getElementById('bnSearch').classList.add('on'); const s=document.getElementById('search'); s.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>s.focus(),450); }
+  else if(where==='fav'){ document.getElementById('bnFav').classList.add('on'); setCat('FAV'); document.getElementById('grid').scrollIntoView({behavior:'smooth'}); }
+  else { document.getElementById('bnHelp').classList.add('on'); openModal('faqModal'); }
+}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall=e;
+  if(!localStorage.getItem('smtk_install_dismissed')) document.getElementById('installBar').style.display='flex'; });
+function installApp(){ if(deferredInstall){ deferredInstall.prompt(); deferredInstall=null; document.getElementById('installBar').style.display='none'; }
+  else alert('Browser menu (⋮) mein "Add to Home screen" dabao — Toolkit app ban jayega.'); }
+setInterval(()=>{ const mv=document.getElementById('mainView'); const bn=document.getElementById('bottomNav');
+  if(mv&&bn) bn.classList.toggle('show', mv.style.display!=='none' && !!currentUser); }, 800);
 
 </script>
 </body>
