@@ -392,7 +392,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
       <div class="out" id="importOut"></div>
     </div>
 
-    <table><thead><tr><th>Tool</th><th>Category</th><th>Uses</th><th>Actions</th></tr></thead><tbody id="adminList"></tbody></table>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn" id="allToolsBtn" onclick="toggleAllTools()"><i class="fa fa-list"></i> All Tools (<span id="allToolsCount">0</span>)</button>
+    </div>
+    <div id="allToolsWrap" style="display:none">
+      <input id="adminSearch" placeholder="🔍 Tool search karo — naam ya category likho..." oninput="renderAdmin()" style="width:100%;margin-bottom:12px">
+      <div class="note" id="adminSearchCount" style="margin-bottom:12px"></div>
+      <table><thead><tr><th>Tool</th><th>Category</th><th>Uses</th><th>Actions</th></tr></thead><tbody id="adminList"></tbody></table>
+    </div>
     
     <div class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <b>Change Password:</b> <input id="newPass" type="text" placeholder="New Password" style="flex:1;min-width:150px;padding:10px;border-radius:8px;border:1px solid var(--glass-b);background:var(--input);color:#fff"> 
@@ -1337,10 +1344,22 @@ function backToMain(){
   document.getElementById('adminView').style.display='none';
   showMain();
 }
+let allToolsOpen = false;
+function toggleAllTools(){
+  allToolsOpen = !allToolsOpen;
+  document.getElementById('allToolsWrap').style.display = allToolsOpen ? 'block' : 'none';
+  document.getElementById('allToolsBtn').innerHTML = '<i class="fa fa-list"></i> ' + (allToolsOpen ? 'Hide Tools' : 'All Tools') + ' (<span id="allToolsCount">' + tools.length + '</span>)';
+  if(allToolsOpen) renderAdmin();
+}
 function renderAdmin(){
   const sel = document.getElementById('fCat');
   sel.innerHTML = cats().map(c=>'<option>'+esc(c)+'</option>').join('');
-  document.getElementById('adminList').innerHTML = tools.map(t=>'<tr><td><b>'+esc(t.name)+'</b></td><td>'+esc(t.category)+'</td><td><span class="pill uses-pill">'+(statsCache[t.id]||0)+'</span></td><td style="white-space:nowrap"><button class="btn small ghost" onclick="editTool(\''+t.id+'\')"><i class="fa fa-edit"></i></button> <button class="btn small danger" onclick="delTool(\''+t.id+'\')"><i class="fa fa-trash"></i></button></td></tr>').join('');
+  const q = ((document.getElementById('adminSearch')||{}).value||'').trim().toLowerCase();
+  const list = q ? tools.filter(t=>(t.name+' '+t.category+' '+(t.desc||'')).toLowerCase().includes(q)) : tools;
+  const ac = document.getElementById('allToolsCount'); if(ac) ac.textContent = tools.length;
+  const sc = document.getElementById('adminSearchCount');
+  if(sc) sc.innerHTML = q ? ('🔍 <b>' + list.length + '</b> tool mile — edit karne ke liye ✏️ dabao.') : ('📦 Kul <b>' + tools.length + ' tools</b> — search karke edit karo.');
+  document.getElementById('adminList').innerHTML = list.length ? list.map(t=>'<tr><td><b>'+esc(t.name)+'</b></td><td>'+esc(t.category)+'</td><td><span class="pill uses-pill">'+(statsCache[t.id]||0)+'</span></td><td style="white-space:nowrap"><button class="btn small ghost" onclick="editTool(\''+t.id+'\')"><i class="fa fa-edit"></i></button> <button class="btn small danger" onclick="delTool(\''+t.id+'\')"><i class="fa fa-trash"></i></button></td></tr>').join('') : '<tr><td colspan="4" style="text-align:center;padding:20px">Koi tool nahi mila 😕</td></tr>';
   const tc = document.getElementById('toolCount');
   if(tc) tc.innerHTML = '📦 <b>' + tools.length + ' tools</b> — Add, Edit, Delete ya Import se manage karo. Firebase Mode mein har change sab users ke liye live hoti hai.';
 }
@@ -1362,6 +1381,7 @@ function editTool(id){
   document.getElementById('fUrl').value=t.url||''; toggleTypeFields();
   document.getElementById('addForm').style.display='block';
   document.getElementById('importForm').style.display='none';
+  document.getElementById('addForm').scrollIntoView({behavior:'smooth'});
 }
 function saveTool(){
   const name = document.getElementById('fName').value.trim();
