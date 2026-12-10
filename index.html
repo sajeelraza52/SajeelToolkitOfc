@@ -2275,6 +2275,88 @@ function installApp(){ if(deferredInstall){ deferredInstall.prompt(); deferredIn
 setInterval(()=>{ const mv=document.getElementById('mainView'); const bn=document.getElementById('bottomNav');
   if(mv&&bn) bn.classList.toggle('show', mv.style.display!=='none' && !!currentUser); }, 800);
 
+
+// ===== v18: DP / Poster / Logo upgrade (name fully editable + photo + more styles) =====
+let ndpPhoto=null, pmPhoto=null;
+function loadPhoto(input, cb){ const f=input.files&&input.files[0]; if(!f) return;
+  const img=new Image(); img.onload=()=>{ cb(img); }; img.src=URL.createObjectURL(f); }
+
+function ndpHTML(){ return '<label>✍️ Apna Naam Likho (jo likhoge wahi DP par aayega)</label><input id="ndpName" placeholder="Apna naam yahan likho..." oninput="ndpDraw()">'
++'<label>Neeche Wali Line (optional)</label><input id="ndpTag" placeholder="e.g. Sargodha • Pakistan" oninput="ndpDraw()">'
++'<label>📷 Apni Photo Lagao (optional)</label><input id="ndpFile" type="file" accept="image/*" onchange="loadPhoto(this,img=>{ndpPhoto=img;ndpDraw();})">'
++'<label>Style</label><select id="ndpStyle" onchange="ndpDraw()"><option value="0">🖤 Black Gold</option><option value="1">💜 Purple Neon</option><option value="2">💙 Blue Royal</option><option value="3">❤️ Red Fire</option><option value="4">💚 Green Fresh</option><option value="5">🧡 Sunset Orange</option><option value="6">🩷 Pink Glow</option><option value="7">🤍 White Clean</option></select>'
++'<canvas id="ndpCanvas" width="1080" height="1080" style="width:100%;border-radius:16px;margin-top:14px"></canvas>'
++'<div class="row"><button class="btn" onclick="dlCanvas(\'ndpCanvas\',\'meri-dp.png\')"><i class="fa fa-download"></i> DP Download Karo</button></div>'; }
+function ndpDraw(){ const c=document.getElementById('ndpCanvas'); if(!c) return; const x=c.getContext('2d');
+  const name=(document.getElementById('ndpName').value||'').trim()||'Apka Naam';
+  const tag=(document.getElementById('ndpTag').value||'').trim();
+  const st=[['#0a0a0b','#1c1c22','#fbbf24','#fff'],['#1a0533','#3b0764','#e879f9','#fff'],['#0b1e4b','#123a8f','#60a5fa','#fff'],['#2b0606','#7f1d1d','#f87171','#fff'],['#052e16','#14532d','#4ade80','#fff'],['#2b1206','#9a3412','#fb923c','#fff'],['#2b0618','#9d174d','#f472b6','#fff'],['#f8fafc','#e2e8f0','#b8860b','#111827']][+document.getElementById('ndpStyle').value];
+  gradBg(x,1080,1080,st[0],st[1]);
+  x.strokeStyle=st[2]; x.lineWidth=6; x.beginPath(); x.arc(540,540,478,0,7); x.stroke();
+  x.lineWidth=2; x.beginPath(); x.arc(540,540,440,0,7); x.stroke();
+  x.textAlign='center';
+  if(ndpPhoto){ x.save(); x.beginPath(); x.arc(540,420,215,0,7); x.clip();
+    const s=Math.max(430/ndpPhoto.width,430/ndpPhoto.height);
+    x.drawImage(ndpPhoto,540-ndpPhoto.width*s/2,420-ndpPhoto.height*s/2,ndpPhoto.width*s,ndpPhoto.height*s); x.restore();
+    x.strokeStyle=st[2]; x.lineWidth=8; x.beginPath(); x.arc(540,420,215,0,7); x.stroke();
+  } else { x.fillStyle=st[2]; x.font='800 330px Inter, Arial'; x.fillText(name.charAt(0).toUpperCase(),540,545); }
+  x.fillStyle=st[3]; fitFont(x,name.toUpperCase(),840,104); x.fillText(name.toUpperCase(),540,ndpPhoto?780:770);
+  if(tag){ x.fillStyle=st[2]; x.font='600 42px Inter, Arial'; x.fillText(tag,540,ndpPhoto?850:845); }
+  x.fillStyle=st[2]; x.font='600 34px Inter, Arial'; x.fillText('★ SAJEEL MODS ★',540,940);
+}
+
+function pmHTML(){ return '<label>Moqa (Occasion)</label><select id="pmOcc" onchange="pmDraw()"><option>Eid Mubarak</option><option>Jumma Mubarak</option><option>Happy Birthday</option><option>Ramadan Mubarak</option><option>Shab-e-Barat Mubarak</option><option>Pakistan Zindabad</option></select>'
++'<label>Ya Apna Text Likho (optional)</label><input id="pmCustom" placeholder="e.g. Meri Shop Ki Opening" oninput="pmDraw()">'
++'<label>✍️ Tumhara Naam (jo likhoge wahi poster par aayega)</label><input id="pmName" placeholder="Apna naam yahan likho..." oninput="pmDraw()">'
++'<label>📷 Apni Photo Lagao (optional)</label><input id="pmFile" type="file" accept="image/*" onchange="loadPhoto(this,img=>{pmPhoto=img;pmDraw();})">'
++'<label>Style</label><select id="pmStyle" onchange="pmDraw()"><option value="0">🖤 Black Gold</option><option value="1">💚 Green Islamic</option><option value="2">💜 Purple</option><option value="3">💙 Blue</option><option value="4">❤️ Red Royal</option><option value="5">🧡 Sunset</option></select>'
++'<canvas id="pmCanvas" width="1080" height="1350" style="width:100%;border-radius:16px;margin-top:14px"></canvas>'
++'<div class="row"><button class="btn" onclick="dlCanvas(\'pmCanvas\',\'mera-poster.png\')"><i class="fa fa-download"></i> Poster Download Karo</button></div>'; }
+function pmDraw(){ const c=document.getElementById('pmCanvas'); if(!c) return; const x=c.getContext('2d');
+  const occ=(document.getElementById('pmCustom').value||'').trim()||document.getElementById('pmOcc').value;
+  const name=(document.getElementById('pmName').value||'').trim()||'Apka Naam';
+  const st=[['#0a0a0b','#23232b','#fbbf24'],['#052e16','#166534','#fbbf24'],['#2a0a4a','#581c87','#e879f9'],['#0b1e4b','#1d4ed8','#93c5fd'],['#2b0606','#991b1b','#fbbf24'],['#2b1206','#c2410c','#fde68a']][+document.getElementById('pmStyle').value];
+  gradBg(x,1080,1350,st[0],st[1]);
+  x.strokeStyle=st[2]; x.lineWidth=5; x.strokeRect(48,48,984,1254);
+  x.lineWidth=2; x.strokeRect(74,74,932,1202);
+  x.textAlign='center';
+  let y=300;
+  if(pmPhoto){ x.save(); x.beginPath(); x.arc(540,300,150,0,7); x.clip();
+    const s=Math.max(300/pmPhoto.width,300/pmPhoto.height);
+    x.drawImage(pmPhoto,540-pmPhoto.width*s/2,300-pmPhoto.height*s/2,pmPhoto.width*s,pmPhoto.height*s); x.restore();
+    x.strokeStyle=st[2]; x.lineWidth=7; x.beginPath(); x.arc(540,300,150,0,7); x.stroke(); y=560;
+  } else { x.fillStyle=st[2]; x.font='120px Arial'; x.fillText('☪',540,300); y=520; }
+  const words=occ.split(' ');
+  x.fillStyle='#ffffff';
+  if(words.length>1){ const mid=Math.ceil(words.length/2);
+    fitFont(x,words.slice(0,mid).join(' ').toUpperCase(),860,140); x.fillText(words.slice(0,mid).join(' ').toUpperCase(),540,y);
+    x.fillStyle=st[2]; fitFont(x,words.slice(mid).join(' ').toUpperCase(),860,140); x.fillText(words.slice(mid).join(' ').toUpperCase(),540,y+155);
+    y=y+155;
+  } else { fitFont(x,occ.toUpperCase(),860,140); x.fillText(occ.toUpperCase(),540,y); }
+  x.fillStyle='rgba(255,255,255,.85)'; x.font='600 44px Inter, Arial'; x.fillText('— ki taraf se —',540,y+130);
+  x.fillStyle='#ffffff'; fitFont(x,name,860,92); x.fillText(name,540,y+250);
+  x.fillStyle=st[2]; x.font='600 36px Inter, Arial'; x.fillText('★ SAJEEL MODS ★',540,1210);
+}
+
+function lgHTML(){ return '<label>✍️ Shop / Page Ka Naam</label><input id="lgName" placeholder="Apni shop ka naam likho..." oninput="lgDraw()">'
++'<label>Neeche Wali Line (optional)</label><input id="lgTag" placeholder="e.g. Mobile Shop" oninput="lgDraw()">'
++'<label>Style</label><select id="lgStyle" onchange="lgDraw()"><option value="0">🖤 Black Gold</option><option value="1">🤍 White Clean</option><option value="2">💙 Blue</option><option value="3">💜 Purple</option><option value="4">💚 Green</option><option value="5">❤️ Red</option></select>'
++'<canvas id="lgCanvas" width="1080" height="1080" style="width:100%;border-radius:16px;margin-top:14px"></canvas>'
++'<div class="row"><button class="btn" onclick="dlCanvas(\'lgCanvas\',\'mera-logo.png\')"><i class="fa fa-download"></i> Logo Download Karo</button></div>'; }
+function lgDraw(){ const c=document.getElementById('lgCanvas'); if(!c) return; const x=c.getContext('2d');
+  const name=(document.getElementById('lgName').value||'').trim()||'Apki Shop';
+  const tag=(document.getElementById('lgTag').value||'').trim();
+  const st=[['#0a0a0b','#fbbf24','#ffffff'],['#ffffff','#111827','#111827'],['#0b2a6b','#60a5fa','#ffffff'],['#2a0a4a','#e879f9','#ffffff'],['#052e16','#4ade80','#ffffff'],['#2b0606','#f87171','#ffffff']][+document.getElementById('lgStyle').value];
+  x.fillStyle=st[0]; x.fillRect(0,0,1080,1080);
+  x.strokeStyle=st[1]; x.lineWidth=8; x.beginPath(); x.arc(540,410,205,0,7); x.stroke();
+  x.lineWidth=2; x.beginPath(); x.arc(540,410,175,0,7); x.stroke();
+  x.fillStyle=st[1]; x.textAlign='center'; x.font='800 250px Inter, Arial';
+  x.fillText(name.charAt(0).toUpperCase(),540,505);
+  x.fillStyle=st[2]; fitFont(x,name.toUpperCase(),900,100); x.fillText(name.toUpperCase(),540,785);
+  if(tag){ x.fillStyle=st[1]; x.font='600 46px Inter, Arial'; x.fillText(tag.toUpperCase(),540,875); }
+  x.fillStyle=st[1]; x.font='600 30px Inter, Arial'; x.fillText('★ SAJEEL MODS ★',540,985);
+}
+
 </script>
 </body>
 </html>
